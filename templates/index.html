@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Teman</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #fafafa;
+        }
+        h2 {
+            margin-bottom: 10px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            background: white;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f0f0f0;
+        }
+        input {
+            padding: 6px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        .alert {
+            padding: 12px;
+            background: #ffe0e0;
+            color: #900;
+            margin-bottom: 15px;
+            border: 1px solid #ffb3b3;
+        }
+        .form-add {
+            background: white;
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .aksi {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+        .btn-update {
+            background: #4caf50;
+            color: white;
+            border: none;
+        }
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            border: none;
+        }
+        .btn-add {
+            background: #2196f3;
+            color: white;
+            border: none;
+        }
+        .disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📋 List Teman</h2>
+
+{% if db_error %}
+<div class="alert">
+    ⚠️ {{ db_error }}
+</div>
+{% endif %}
+
+<div class="form-add {% if db_error %}disabled{% endif %}">
+    <h3>Tambah Teman</h3>
+    <form action="/add" method="post">
+        <input type="text" name="nama" placeholder="Nama" required>
+        <input type="number" name="umur" placeholder="Umur" required>
+        <input type="text" name="kelas" placeholder="Kelas" required>
+        <br><br>
+        <button type="submit" class="btn-add">Tambah</button>
+    </form>
+</div>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Nama</th>
+        <th>Umur</th>
+        <th>Kelas</th>
+        <th>Aksi</th>
+    </tr>
+
+    {% if teman|length == 0 %}
+    <tr>
+        <td colspan="5">
+            {% if db_error %}
+                Data tidak bisa ditampilkan karena database bermasalah.
+            {% else %}
+                Belum ada data teman.
+            {% endif %}
+        </td>
+    </tr>
+    {% endif %}
+
+    {% for t in teman %}
+    <tr>
+        <form action="/edit/{{ t[0] }}" method="post">
+            <td>{{ t[0] }}</td>
+            <td><input type="text" name="nama" value="{{ t[1] }}"></td>
+            <td><input type="number" name="umur" value="{{ t[2] }}"></td>
+            <td><input type="text" name="kelas" value="{{ t[3] }}"></td>
+            <td class="aksi">
+                <button type="submit" class="btn-update {% if db_error %}disabled{% endif %}">
+                    Update
+                </button>
+                <a href="/delete/{{ t[0] }}"
+                   onclick="return confirm('Yakin mau hapus data ini?')">
+                    <button type="button"
+                            class="btn-delete {% if db_error %}disabled{% endif %}">
+                        Hapus
+                    </button>
+                </a>
+            </td>
+        </form>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
